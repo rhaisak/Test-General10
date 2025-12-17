@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Examen ENAIRE – Set 9</title>
+<style>
+body{font-family:Arial;margin:20px}
+.question{margin-bottom:20px}
+.answers label{display:block;cursor:pointer}
+.correct{color:green;font-weight:bold}
+.incorrect{color:red;font-weight:bold}
+.explanation{font-size:.9em;margin-top:5px}
+#timer{font-size:20px;font-weight:bold;margin-bottom:20px}
+#result{font-size:18px;font-weight:bold;margin-top:20px}
+button{padding:10px 20px;font-size:16px}
+</style>
+</head>
+<body>
+
+<h1>Simulacro ENAIRE – Set 9 (50 preguntas)</h1>
+<div id="timer">Tiempo restante: 50:00</div>
+
+<form id="quiz"></form>
+<button onclick="finishExam()">Finalizar examen</button>
+<div id="result"></div>
+
+<script>
+const questions = [
+{q:"1. ¿Qué documento OACI establece el Manual de Gestión de la Capacidad?",
+a:["Doc 4444","Doc 7030","Doc 9971","Doc 9613"],
+c:2,e:"Doc 9971 trata la gestión de la capacidad ATFM."},
+
+{q:"2. ¿Qué prioridad AFTN se asigna a mensajes de control de tránsito?",
+a:["SS","DD","FF","GG"],
+c:2,e:"FF corresponde a mensajes de control y FPL."},
+
+{q:"3. ¿Qué servicio ATS se presta cuando solo existe información y alerta?",
+a:["Control","AFIS","FIS","ATFM"],
+c:2,e:"FIS proporciona información y alerta."},
+
+{q:"4. En ISA, ¿qué parámetro se mantiene constante en la tropopausa?",
+a:["Presión","Temperatura","Densidad","Humedad"],
+c:1,e:"En la tropopausa la temperatura permanece constante."},
+
+{q:"5. ¿Qué organismo europeo publica el Network Operations Plan (NOP)?",
+a:["EASA","EUROCONTROL","Comisión Europea","ENAIRE"],
+c:1,e:"EUROCONTROL publica el NOP."},
+
+{q:"6. ¿Qué velocidad se utiliza para evaluar la separación por estela?",
+a:["IAS","CAS","TAS","GS"],
+c:2,e:"La estela depende de la TAS."},
+
+{q:"7. ¿Qué mensaje AFTN informa un cambio de aeródromo alternativo?",
+a:["CHG","CNL","DLA","RFP"],
+c:0,e:"CHG se usa para cambios de datos del FPL."},
+
+{q:"8. ¿Qué tipo de navegación requiere monitorización y alerta a bordo?",
+a:["RNAV","RNP","Visual","A estima"],
+c:1,e:"RNP exige monitorización y alerta."},
+
+{q:"9. ¿Qué fuerza aerodinámica depende del coeficiente CL y CD?",
+a:["Peso","Empuje","Resistencia","Sustentación"],
+c:3,e:"La sustentación depende de CL; la resistencia de CD."},
+
+{q:"10. ¿Qué servicio AIS difunde enmiendas AIRAC?",
+a:["NOTAM","AIP","AIP AMDT","METAR"],
+c:2,e:"Las enmiendas AIRAC se publican como AIP AMDT."},
+
+{q:"11. ¿Qué modelo FH analiza interacción humano–software–procedimientos?",
+a:["Reason","TEM","SHELL","Safety II"],
+c:2,e:"SHELL analiza interfaces humano–sistema."},
+
+{q:"12. ¿Qué código OACI identifica Asturias?",
+a:["LEAS","LEST","LEPA","LEVT"],
+c:0,e:"LEAS corresponde a Asturias."},
+
+{q:"13. ¿Qué parámetro PBN indica fiabilidad del sistema?",
+a:["Exactitud","Integridad","Continuidad","Disponibilidad"],
+c:1,e:"Integridad indica fiabilidad y alertas."},
+
+{q:"14. ¿Qué organismo español ejerce funciones de autoridad aeronáutica?",
+a:["ENAIRE","AENA","AES","DGAC"],
+c:3,e:"DGAC es autoridad aeronáutica."},
+
+{q:"15. ¿Qué resistencia domina en vuelo de crucero rápido?",
+a:["Inducida","Parásita","De fricción","Interferencia"],
+c:1,e:"La resistencia parásita domina a alta velocidad."},
+
+{q:"16. ¿Qué mensaje AFTN transmite estimada revisada sobre un punto?",
+a:["EST","CPL","ACP","CDN"],
+c:0,e:"EST comunica estimadas revisadas."},
+
+{q:"17. ¿Qué factor FH afecta a la toma de decisiones por monotonía?",
+a:["Estrés","Fatiga","Baja activación","Motivación"],
+c:2,e:"La baja activación reduce vigilancia."},
+
+{q:"18. ¿Qué sistema de vigilancia utiliza WAM?",
+a:["PSR","SSR","Multilateración","ADS-C"],
+c:2,e:"WAM es multilateración amplia."},
+
+{q:"19. ¿Qué documento OACI regula la fraseología estándar?",
+a:["Doc 4444","Doc 9432","Doc 8400","Doc 7030"],
+c:1,e:"Doc 9432 regula fraseología."},
+
+{q:"20. ¿Qué fase ATFCM revisa cumplimiento del plan diario?",
+a:["Estratégica","Pre-táctica","Táctica","Post-operacional"],
+c:3,e:"La fase post-operacional revisa resultados."},
+
+{q:"21. ¿Qué velocidad elimina errores de instrumento y posición?",
+a:["IAS","CAS","EAS","GS"],
+c:1,e:"CAS corrige instrumento y posición."},
+
+{q:"22. ¿Qué código IATA identifica Santander?",
+a:["SDR","SAN","STD","SNT"],
+c:0,e:"SDR es Santander."},
+
+{q:"23. ¿Qué concepto FH trata la gestión del error antes de que ocurra?",
+a:["Reason","Safety II","TEM","SHELL"],
+c:2,e:"TEM gestiona amenazas antes del error."},
+
+{q:"24. ¿Qué instrumento se ve afectado por la presión estática?",
+a:["Altímetro","Anemómetro","Compás","Cronómetro"],
+c:0,e:"El altímetro usa presión estática."},
+
+{q:"25. ¿Qué servicio MET emite VOLMET?",
+a:["AIS","ATS","MET","CNS"],
+c:2,e:"MET emite VOLMET."},
+
+{q:"26. ¿Qué fenómeno puede aparecer en pistas muy mojadas a alta velocidad?",
+a:["Efecto suelo","Hidroplaneo dinámico","Coffin corner","Vórtices"],
+c:1,e:"El hidroplaneo dinámico ocurre en pistas mojadas."},
+
+{q:"27. ¿Qué mensaje AFTN informa hora real de llegada?",
+a:["ARR","DEP","EST","CPL"],
+c:0,e:"ARR informa llegada real."},
+
+{q:"28. ¿Qué error FH se produce por desconocimiento del sistema?",
+a:["Habilidad","Regla","Conocimiento","Latente"],
+c:2,e:"Error basado en conocimiento."},
+
+{q:"29. ¿Qué código OACI identifica Girona?",
+a:["LEGE","LEBL","LEPA","LEAL"],
+c:0,e:"LEGE es Girona."},
+
+{q:"30. ¿Qué velocidad aumenta con viento de cola?",
+a:["IAS","CAS","TAS","GS"],
+c:3,e:"GS aumenta con viento de cola."},
+
+{q:"31. ¿Qué documento OACI regula indicadores de lugar?",
+a:["Doc 8585","Doc 7910","Doc 8400","Doc 4444"],
+c:1,e:"Doc 7910 regula indicadores de lugar."},
+
+{q:"32. ¿Qué servicio ATS se activa en fase de incertidumbre?",
+a:["Control","Información","Alerta","AFIS"],
+c:2,e:"El servicio de alerta se activa."},
+
+{q:"33. ¿Qué factor reduce la estela turbulenta?",
+a:["Mayor peso","Mayor velocidad","Mayor envergadura","Mayor AoA"],
+c:2,e:"Mayor envergadura reduce la estela."},
+
+{q:"34. ¿Qué mensaje AFTN coordina transferencia de control?",
+a:["ACP","CPL","CDN","EST"],
+c:2,e:"CDN coordina transferencia."},
+
+{q:"35. ¿Qué enfoque FH se centra en la resiliencia del sistema?",
+a:["Safety I","Safety II","TEM","Reason"],
+c:1,e:"Safety II se centra en resiliencia."},
+
+{q:"36. ¿Qué sistema proporciona información de marcación relativa?",
+a:["VOR","NDB","DME","ILS"],
+c:1,e:"NDB proporciona marcación."},
+
+{q:"37. ¿Qué documento integra información permanente del AIP?",
+a:["AIP","NOTAM","SIGMET","METAR"],
+c:0,e:"El AIP integra información permanente."},
+
+{q:"38. ¿Qué tipo de navegación depende de radioayudas en tierra?",
+a:["RNAV","Visual","Radioeléctrica","A estima"],
+c:2,e:"La radioeléctrica depende de radioayudas."},
+
+{q:"39. ¿Qué parámetro PBN asegura operación continua durante el vuelo?",
+a:["Exactitud","Integridad","Continuidad","Disponibilidad"],
+c:2,e:"Continuidad asegura operación continua."},
+
+{q:"40. ¿Qué prioridad AFTN corresponde a mensajes administrativos?",
+a:["SS","DD","FF","KK"],
+c:3,e:"KK corresponde a administrativos."},
+
+{q:"41. ¿Qué fuerza se opone al movimiento relativo del aire?",
+a:["Empuje","Resistencia","Sustentación","Peso"],
+c:1,e:"La resistencia se opone al movimiento."},
+
+{q:"42. ¿Qué servicio gestiona reservas temporales de espacio aéreo?",
+a:["ATS","AIS","ASM","ATFM"],
+c:2,e:"ASM gestiona reservas temporales."},
+
+{q:"43. ¿Qué clase de espacio aéreo permite IFR sin VFR?",
+a:["A","C","D","E"],
+c:0,e:"Clase A es solo IFR."},
+
+{q:"44. ¿Qué instrumento sufre error de compresibilidad?",
+a:["Altímetro","Anemómetro","Variómetro","Compás"],
+c:1,e:"El anemómetro sufre error de compresibilidad."},
+
+{q:"45. ¿Qué mensaje AFTN notifica una demora?",
+a:["CHG","DLA","CNL","DEP"],
+c:1,e:"DLA notifica demora."},
+
+{q:"46. ¿Qué factor FH depende de políticas y liderazgo?",
+a:["Fatiga","Atención","Cultura organizacional","Carga mental"],
+c:2,e:"La cultura depende del liderazgo."},
+
+{q:"47. ¿Qué servicio asigna regulaciones y CTOT?",
+a:["ATS","AIS","ATFM","CNS"],
+c:2,e:"ATFM asigna regulaciones y CTOT."},
+
+{q:"48. ¿Qué velocidad se usa para cálculo de consumo en crucero?",
+a:["IAS","CAS","TAS","GS"],
+c:2,e:"TAS se usa para consumo."},
+
+{q:"49. ¿Qué documento OACI regula coordinación regional ATS?",
+a:["Doc 4444","Doc 7030","Doc 8168","Doc 9613"],
+c:1,e:"Doc 7030 regula reglas regionales."},
+
+{q:"50. ¿Puntuación mínima para APTO?",
+a:["24","25","26","30"],
+c:1,e:"El mínimo es 25 puntos."}
+];
+
+const quiz=document.getElementById("quiz");
+questions.forEach((q,i)=>{
+ const d=document.createElement("div");
+ d.className="question";
+ d.innerHTML=`<p>${q.q}</p>`;
+ const a=document.createElement("div");
+ a.className="answers";
+ q.a.forEach((o,j)=>{
+  a.innerHTML+=`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`;
+ });
+ d.appendChild(a);
+ quiz.appendChild(d);
+});
+
+let time=50*60;
+const timer=setInterval(()=>{
+ time--;
+ const m=Math.floor(time/60);
+ const s=time%60;
+ document.getElementById("timer").innerText=
+ `Tiempo restante: ${m}:${s.toString().padStart(2,"0")}`;
+ if(time<=0){clearInterval(timer);finishExam();}
+},1000);
+
+function finishExam(){
+ clearInterval(timer);
+ let score=0,ok=0;
+ questions.forEach((q,i)=>{
+  const sel=document.querySelector(`input[name="q${i}"]:checked`);
+  const d=quiz.children[i];
+  if(sel){
+   if(parseInt(sel.value)===q.c){
+     score+=1; ok++; d.classList.add("correct");
+   } else {
+     score-=0.33; d.classList.add("incorrect");
+   }
+  }
+  const e=document.createElement("div");
+  e.className="explanation";
+  e.innerText=q.e;
+  d.appendChild(e);
+ });
+ score=Math.max(score,0).toFixed(2);
+ document.getElementById("result").innerHTML =
+ `Aciertos: ${ok}/50<br>Nota final: ${score}<br>Resultado: ${score>=25?"APTO":"NO APTO"}`;
+}
+</script>
+
+</body>
+</html>
